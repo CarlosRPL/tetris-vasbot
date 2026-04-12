@@ -18,7 +18,7 @@ void calcular_melhor_jogada();
 #define BL 20
 #define BC 10
 #define LOOPS_POR_TICK 60
-#define TIME 60
+#define TIME 6000000
 struct Peca {
     int id;
     int formato[4][4];
@@ -375,6 +375,25 @@ void loop() {
     bot_step();
 }
 
+void salvar_estado() {
+    FILE* f = fopen("game.log", "a");
+    if (!f) return;
+
+    fprintf(f, "=== Frame | Pontuacao: %d ===\n", pontuacao);
+    fprintf(f, "+----------+\n");
+    for (int i = 0; i < BL; i++) {
+        fprintf(f, "|");
+        for (int j = 0; j < BC; j++) {
+            if      (board[i][j] == 2) fprintf(f, "#");
+            else if (board[i][j] == 1) fprintf(f, "X");
+            else                       fprintf(f, " ");
+        }
+        fprintf(f, "|\n");
+    }
+    fprintf(f, "+----------+\n\n");
+    fclose(f);
+}
+
 void desenhar() {
     printf("\033[H");
     printf("Pontuacao: %d\n", pontuacao);
@@ -389,9 +408,11 @@ void desenhar() {
         printf("|\n");
     }
     printf("+----------+\n");
+  salvar_estado();
 }
 
 int main() {
+    remove("game.log");
     srand(time(NULL));
     inicializar_pecas();
     configurar_fila();
