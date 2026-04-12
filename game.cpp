@@ -6,6 +6,7 @@
 #include <unistd.h>
 using namespace std;
 // Forward declarations
+void salvar_estado();
 void copiar_formato(int dest[4][4], int src[4][4]);
 void limpar_peca_do_board();
 void escrever_peca_no_board(int valor);
@@ -18,7 +19,7 @@ void calcular_melhor_jogada();
 #define BL 20
 #define BC 10
 #define LOOPS_POR_TICK 60
-#define TIME 6000000
+#define TIME 600000
 struct Peca {
     int id;
     int formato[4][4];
@@ -169,12 +170,14 @@ void hard_drop() {
     while (!colisao(peca_x, peca_y + 1, peca_formato))
         peca_y++;
     escrever_peca_no_board(1);
+    salvar_estado();
     int linhas = limpar_linhas();
     int pts[] = {0, 100, 300, 500, 800};
     if (linhas <= 4) pontuacao += pts[linhas];
     spawnar_peca();
     if (colisao(peca_x, peca_y, peca_formato)) {
         jogo_ativo = false;
+        bot_descendo = false;
         return;
     }
     escrever_peca_no_board(2);
@@ -182,12 +185,14 @@ void hard_drop() {
 }
 
 void bot_step() {
-    bot_contador++;
+
+ // ← sai antes de desenhar
+  bot_contador++;
     if (bot_contador < BOT_VELOCIDADE) return;
     bot_contador = 0;
 
     if (bot_descendo) {
-        hard_drop();
+    hard_drop();
         return;
     }
 
@@ -408,7 +413,6 @@ void desenhar() {
         printf("|\n");
     }
     printf("+----------+\n");
-  salvar_estado();
 }
 
 int main() {
